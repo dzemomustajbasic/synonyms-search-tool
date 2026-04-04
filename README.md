@@ -283,10 +283,11 @@ This keeps production attack surface smaller while preserving a smooth local DX.
 
 | Choice | Rationale |
 |--------|-----------|
-| **In-memory graph** | Matches the problem size for demos and interviews: fast, no migrations, trivial local and Docker runs. |
+| **In-memory graph** | Fast, no migrations, trivial local and Docker runs. |
 | **No database** | Lower operational cost and complexity; entire state is the process heap. |
 | **Trade-off** | **Data loss on restart**; no multi-instance shared state without external storage. |
-| **Simplicity vs scale** | Optimized for clarity and correctness on a single node—not for massive synonym corpora or horizontal API scale without redesign. |
+| **Simplicity vs scale** | Optimized for simplicity, clarity, and correctness in a single-node environment. 
+Supporting large-scale datasets or horizontal scaling would require introducing shared storage (e.g., a database or distributed cache). |
 
 ---
 
