@@ -195,7 +195,7 @@ CORS in development allows those Vite origins; see [Environment notes](#environm
 
 Together they cover graph semantics, validation, and API-level behavior. For **concurrency**, the design is lock-based; add stress tests if you need quantitative guarantees under load.
 
-**CI:** Pushing to **`main`** runs [GitHub Actions](.github/workflows/ci.yml): .NET restore/build, tests, frontend build, and a **Docker image** build for regression safety.
+**CI/CD:** Pushing to **`main`** runs [GitHub Actions](.github/workflows/ci.yml) in order: **.NET tests** (core then API), **frontend production build**, and a **Docker image** build to verify the Dockerfile. If that job succeeds, a second job **triggers a [Render](https://render.com) deploy** by `POST`ing to the URL in the **`RENDER_DEPLOY_HOOK`** repository secret (create the hook in the Render dashboard: your service → **Settings** → **Deploy Hook**). If the secret is missing, the deploy step is skipped so CI still passes—useful for forks or before you wire production.
 
 ---
 
@@ -257,9 +257,11 @@ Browse **`http://localhost:8080`**. The API is available at **`http://localhost:
 
 A typical production setup:
 
-1. **Container registry** — Push an image built from this Dockerfile.
-2. **Render (or similar)** — Create a **Web Service**, choose **Docker**, point at the repo or image, set **port 8080** (matches `ASPNETCORE_URLS` in the Dockerfile).
-3. **Auto-deploy** — Connect the service to **GitHub** and enable deploy on push to **`main`** so merges ship automatically.
+1. **Render Web Service** — Create a service from this **GitHub** repo using **Docker**, expose **port 8080** (matches `ASPNETCORE_URLS` in the [Dockerfile](./Dockerfile)).
+2. **Deploy hook** — In Render: **Settings** → **Deploy Hook** → create a hook and copy its URL.
+3. **GitHub secret** — In the repo: **Settings** → **Secrets and variables** → **Actions** → add **`RENDER_DEPLOY_HOOK`** with that URL. Each successful push to **`main`** runs CI; after tests and the Docker build pass, the workflow calls the hook so Render starts a new deploy.
+
+You can still use Render’s built-in “auto-deploy on push” alongside or instead of the hook; the hook gives you a single gate so **deploys only run when GitHub Actions is green**.
 
 **Note:** Free tiers often **spin down** idle instances; the first request after idle may see a **cold start** (slower response until the container is warm).
 

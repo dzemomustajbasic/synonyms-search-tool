@@ -1,11 +1,12 @@
-name: CI
+name: CI/CD
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
-  build-test-and-image:
+  ci:
+    name: Test, build frontend, Docker image
     runs-on: ubuntu-latest
 
     steps:
@@ -17,16 +18,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore and build backend
-        working-directory: ./backend
-        run: |
-          dotnet restore
-          dotnet build --configuration Release --no-restore
-
       - name: Run .NET tests
         run: |
-          dotnet test ./backend.tests.core/SynonymsSearchTool.CoreTests.csproj --configuration Release --no-build
-          dotnet test ./backend.tests.api/SynonymsSearchTool.ApiTests.csproj --configuration Release --no-build
+          dotnet test ./backend.tests.core/SynonymsSearchTool.CoreTests.csproj --configuration Release
+          dotnet test ./backend.tests.api/SynonymsSearchTool.ApiTests.csproj --configuration Release
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -46,3 +41,19 @@ jobs:
       - name: Build Docker image
         run: docker build -t synonyms-search-tool:ci .
 
+  deploy:
+    name: Deploy to Render
+    needs: ci
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Trigger Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK is not set — skipping deploy (add the secret in repo Settings → Secrets)."
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
