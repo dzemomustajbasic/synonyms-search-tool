@@ -195,7 +195,7 @@ CORS in development allows those Vite origins; see [Environment notes](#environm
 
 Together they cover graph semantics, validation, and API-level behavior. For **concurrency**, the design is lock-based; add stress tests if you need quantitative guarantees under load.
 
-**CI/CD:** Pushing to **`main`** runs [GitHub Actions](.github/workflows/ci.yml) in order: **.NET tests** (core then API), **frontend production build**, and a **Docker image** build to verify the Dockerfile. If that job succeeds, a second job **triggers a [Render](https://render.com) deploy** by `POST`ing to the URL in the **`RENDER_DEPLOY_HOOK`** repository secret (create the hook in the Render dashboard: your service → **Settings** → **Deploy Hook**). If the secret is missing, the deploy step is skipped so CI still passes—useful for forks or before you wire production.
+**Deployment pipeline:** Pushing to **`main`** runs the [Build, test, and deploy](.github/workflows/ci.yml) workflow in order: **.NET tests** (core then API), **frontend production build**, and a **Docker image** build to verify the Dockerfile. If that job succeeds, a second job **triggers a [Render](https://render.com) deploy** by `POST`ing to the URL in the **`RENDER_DEPLOY_HOOK`** repository secret (create the hook in the Render dashboard: your service → **Settings** → **Deploy Hook**). If the secret is missing, the deploy step is skipped so CI still passes—useful for forks or before you wire production.
 
 ---
 

@@ -1,4 +1,4 @@
-name: CI/CD
+name: Build, test, and deploy
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   ci:
-    name: Test, build frontend, Docker image
+    name: Build and verify
     runs-on: ubuntu-latest
 
     steps:
@@ -42,7 +42,7 @@ jobs:
         run: docker build -t synonyms-search-tool:ci .
 
   deploy:
-    name: Deploy to Render
+    name: Production deployment
     needs: ci
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
