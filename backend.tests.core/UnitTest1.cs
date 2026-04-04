@@ -1,6 +1,6 @@
 using SynonymsSearchTool.Api.Core;
 using SynonymsSearchTool.Api.Infrastructure;
-using SynonymsSearchTool.Services;
+using SynonymsSearchTool.Api.Services;
 
 namespace SynonymsSearchTool.CoreTests;
 
@@ -89,6 +89,42 @@ public class InMemorySynonymStoreTests
         var store = new InMemorySynonymStore();
 
         Assert.Throws<ArgumentException>(() => store.AddSynonyms("clean", new[] { "   ", "clean" }));
+    }
+
+    [Fact]
+    public void AddSynonyms_ThrowsForWordWithInvalidCharacters()
+    {
+        var store = new InMemorySynonymStore();
+
+        Assert.Throws<ArgumentException>(() => store.AddSynonyms("clean!", new[] { "wash" }));
+    }
+
+    [Fact]
+    public void AddSynonyms_ThrowsForSynonymWithInvalidCharacters()
+    {
+        var store = new InMemorySynonymStore();
+
+        Assert.Throws<ArgumentException>(() => store.AddSynonyms("clean", new[] { "wash@bad" }));
+    }
+
+    [Fact]
+    public void AddSynonyms_AllowsLettersSpacesHyphensAndApostrophes()
+    {
+        var store = new InMemorySynonymStore();
+
+        store.AddSynonyms("well-known", new[] { "don't", "tidy up" });
+
+        var synonyms = store.GetDirectSynonyms("well-known");
+        Assert.Contains("don't", synonyms);
+        Assert.Contains("tidy up", synonyms);
+    }
+
+    [Fact]
+    public void GetDirectSynonyms_ThrowsForInvalidWordPattern()
+    {
+        var store = new InMemorySynonymStore();
+
+        Assert.Throws<ArgumentException>(() => store.GetDirectSynonyms("no#way"));
     }
 
     [Fact]

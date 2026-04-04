@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 using SynonymsSearchTool.Api.Core;
 
-namespace SynonymsSearchTool.Services;
+namespace SynonymsSearchTool.Api.Services;
 
+/// <summary>
+/// Delegates to <see cref="ISynonymStore"/> after null-guards; normalization and validation live in the store.
+/// </summary>
 public class SynonymService : ISynonymService
 {
     private readonly ISynonymStore _store;
@@ -49,5 +52,3 @@ public class SynonymService : ISynonymService
         return _store.ContainsWord(word);
     }
 }
-
-

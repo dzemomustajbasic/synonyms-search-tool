@@ -86,6 +86,20 @@ public class SynonymsApiTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Fact]
+    public async Task PostSynonyms_ReturnsBadRequestWhenWordContainsInvalidCharacters()
+    {
+        var request = new AddSynonymsRequest
+        {
+            Word = "clean!",
+            Synonyms = new[] { "wash" }
+        };
+
+        var response = await _client.PostAsJsonAsync("/api/synonyms", request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
 
     [Fact]
     public async Task GetSynonyms_ReturnsEmptyListWhenWordHasNoSynonyms()

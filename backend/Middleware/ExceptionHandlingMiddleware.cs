@@ -3,6 +3,9 @@ using System.Text.Json;
 
 namespace SynonymsSearchTool.Api.Middleware;
 
+/// <summary>
+/// Central JSON error envelope for unhandled exceptions; maps common exception types to HTTP status and log levels.
+/// </summary>
 public sealed class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
@@ -51,4 +54,3 @@ public sealed class ExceptionHandlingMiddleware
         return context.Response.WriteAsync(payload);
     }
 }
-
